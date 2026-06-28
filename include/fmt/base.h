@@ -114,7 +114,13 @@
 #endif
 
 // Detect consteval, C++20 constexpr extensions and std::is_constant_evaluated.
-#if !defined(__cpp_lib_is_constant_evaluated)
+// Allow an external -DFMT_USE_CONSTEVAL=<0|1> override (needed to disable the
+// FMT_COMPILE_STRING consteval path under ns-3's C++20 + modern Apple libc++;
+// see docs/BUILD.md fix #2). Without this guard the block below unconditionally
+// redefines the macro and clobbers the command-line value.
+#if defined(FMT_USE_CONSTEVAL)
+// honor the externally provided value
+#elif !defined(__cpp_lib_is_constant_evaluated)
 #  define FMT_USE_CONSTEVAL 0
 #elif FMT_CPLUSPLUS < 201709L
 #  define FMT_USE_CONSTEVAL 0
